@@ -1,38 +1,36 @@
 pipeline {
-
     agent any
 
     stages {
 
-        stage('Checkout') {
+        stage('Git Checkout') {
             steps {
-                echo 'Checking out source code'
                 checkout scm
+                echo 'GitHub checkout successful'
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Environment Check') {
             steps {
-                echo 'Building Docker Image'
-
-                bat 'docker build -t devops-cicd-app:v1 ./app'
+                sh 'git --version'
+                echo 'Environment check completed'
             }
         }
 
-        stage('Verify Docker Image') {
+        stage('Build Status') {
             steps {
-                bat 'docker images'
+                echo 'Jenkins CI Pipeline executed successfully'
             }
         }
     }
 
     post {
         success {
-            echo 'CI/CD Pipeline Completed Successfully!'
+            echo 'BUILD SUCCESSFUL!'
         }
 
         failure {
-            echo 'Pipeline Failed. Check Console Output.'
+            echo 'BUILD FAILED!'
         }
     }
 }

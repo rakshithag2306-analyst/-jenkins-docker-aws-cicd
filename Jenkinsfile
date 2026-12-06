@@ -1,41 +1,57 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKER_IMAGE = 'devops-cicd-app'
+        DOCKERHUB_USER = 'YOUR_DOCKERHUB_USERNAME'
+    }
+
     stages {
 
         stage('Git Checkout') {
             steps {
                 checkout scm
-                echo 'GitHub checkout successful'
             }
         }
 
-        stage('Docker Version') {
-            steps {
-                sh 'docker --version'
-            }
-        }
-
-        stage('Build Docker Image') {
+        stage('Docker Build') {
             steps {
                 sh 'docker build -t devops-cicd-app:${BUILD_NUMBER} ./app'
             }
         }
 
-        stage('Verify Docker Image') {
+        stage('Docker Hub Login & Push') {
             steps {
-                sh 'docker images'
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DH_USER',
+                        passwordVariable: 'DH_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DH_TOKEN" | docker login \
+                        -u "$DH_USER" --password-stdin
+
+                        docker tag devops-cicd-app:${BUILD_NUMBER} \
+                        "$DH_USER/devops-cicd-app:${BUILD_NUMBER}"
+
+                        docker push "$DH_USER/devops-cicd-app:${BUILD_NUMBER}"
+
+                        docker logout
+                    '''
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'Docker Image Build Successful!'
+            echo 'Docker Hub Push Successful!'
         }
 
         failure {
-            echo 'Pipeline Failed!'
+            echo 'Docker Hub Push Failed!'
         }
     }
 }

@@ -1,16 +1,28 @@
 pipeline {
     agent any
 
-    environment {
-        DOCKER_IMAGE = 'devops-cicd-app'
-        DOCKERHUB_USER = 'rakshithagopalakrishnan'
-    }
-
     stages {
 
         stage('Git Checkout') {
             steps {
                 checkout scm
+                echo 'GitHub checkout successful'
+            }
+        }
+
+        stage('Automated Testing') {
+            steps {
+                sh '''
+                    echo "Checking application files..."
+
+                    test -f app/index.html
+                    test -f app/style.css
+                    test -f app/Dockerfile
+
+                    grep -q "DevOps CI/CD Pipeline" app/index.html
+
+                    echo "All application tests passed!"
+                '''
             }
         }
 
@@ -20,7 +32,7 @@ pipeline {
             }
         }
 
-        stage('Docker Hub Login & Push') {
+        stage('Docker Hub Push') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -47,11 +59,11 @@ pipeline {
 
     post {
         success {
-            echo 'Docker Hub Push Successful!'
+            echo 'CI/CD PIPELINE COMPLETED SUCCESSFULLY!'
         }
 
         failure {
-            echo 'Docker Hub Push Failed!'
+            echo 'PIPELINE FAILED!'
         }
     }
 }

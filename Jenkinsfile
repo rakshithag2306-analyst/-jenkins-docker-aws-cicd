@@ -10,27 +10,32 @@ pipeline {
             }
         }
 
-        stage('Environment Check') {
+        stage('Docker Version') {
             steps {
-                sh 'git --version'
-                echo 'Environment check completed'
+                sh 'docker --version'
             }
         }
 
-        stage('Build Status') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Jenkins CI Pipeline executed successfully'
+                sh 'docker build -t devops-cicd-app:${BUILD_NUMBER} ./app'
+            }
+        }
+
+        stage('Verify Docker Image') {
+            steps {
+                sh 'docker images'
             }
         }
     }
 
     post {
         success {
-            echo 'BUILD SUCCESSFUL!'
+            echo 'Docker Image Build Successful!'
         }
 
         failure {
-            echo 'BUILD FAILED!'
+            echo 'Pipeline Failed!'
         }
     }
 }
